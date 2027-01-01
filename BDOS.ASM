@@ -4,10 +4,10 @@ _ERROR:
 	RET
 
 ROM_BDOS:
-	PUSH	HL
 	LD	A,C
 	ADD	A,A
 	JR	C,_ERROR
+	PUSH	HL
 	LD	L,A
 	LD	H,high STABLE
 	LD	A,(HL)
@@ -23,6 +23,13 @@ PRINT:
 	LD	A,E
 	JR	MSG_A
 
+_SYS00:		;(BDOS)システムリセット
+	LD	A,(0000H)
+	CP	0F3H		;DIならページ0はBIOS＝BASIC環境
+	JP	NZ,0		;似非DOSはウォームブート
+	LD	IX,READYR	;BASICのコマンド待ちへ
+	JP	CALSLT_BIOS
+	
 _SYS01:		;(BDOS)コンソール入力
 	CALL	_SYS07
 MSG_A:
@@ -398,33 +405,6 @@ _SYS2C:		;(BDOS)時刻の獲得
 	LD	E,A
 	RET
 
-POS:
-	PUSH	AF
-	LD	HL,(CSRY)
-	LD	A,L
-	LD	L,H
-	LD	H,A
-	INC	L
-	INC	H
-	POP	AF
-	RET
-
-LOC:
-	PUSH	AF
-	PUSH	HL
-	LD	A,L
-	LD	L,H
-	LD	H,A
-	DEC	L
-	DEC	H
-	PUSH	IX
-	LD	IX,POSIT
-	CALL	CALSLT_R
-	POP	IX
-	POP	HL
-	POP	AF
-	RET
-
 _SCRN:
 SCRN:
 	PUSH	HL
@@ -495,10 +475,6 @@ INS1:
 	POP	DE
 	POP	AF
 	RET
-
-CONOUT1:
-	LD	E,C
-	JP	_PRINT
 
 GETVRAM:
 	LD	HL,(CSRY)
@@ -713,7 +689,6 @@ _SYS1B:		;(BDOS)ディスク情報の獲得
 	LD	E,A
 	CALL	IS_BPB
 	JR	C,S1B_E
-	PUSH	AF
 	LD	HL,SYS1B_DPB
 	LD	A,(BANK1_ADR+21)	;BPB_Media
 	LD	B,A
@@ -728,7 +703,9 @@ _SYS1B:		;(BDOS)ディスク情報の獲得
 	DEC	DE
 	DEC	DE
 	LD	HL,0			;書き込み不可なので0を返す
-	POP	AF
+	LD	A,(SYS1B_DPB+6)
+	INC	A
+	AND	A
 	RET
 S1B_E:
 	SBC	A,A
@@ -746,9 +723,7 @@ _SYS21:		;(BDOS)ランダムな読み出し
 _SYS23:		;(BDOS)ファイル・サイズの獲得
 	CALL	_SYS0F
 	RET	C
-
-	PUSH	DE		;EX DE,IY
-	EX	(SP),IY		;
+	PUSH	IY
 ;	POP	DE		;
 ;	PUSH	DE		;DEを破壊しないように注意vv
 	CALL	GETSIZE
@@ -765,7 +740,6 @@ _S24X1:
 	RET
 
 _SYS24:		;(BDOS)ランダム・レコード・フィールドの設定
-	PUSH	HL
 	PUSH	DE		;EX DE,IY
 	EX	(SP),IY		;
 ;	POP	DE		;

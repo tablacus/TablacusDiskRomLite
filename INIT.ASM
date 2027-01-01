@@ -207,6 +207,8 @@ EXTBIO_OK:
 #if exists _RAM64K
 				;64K版の場合はページ0をRAMに切り替えRAM側にインタースロットコールを入れる
 	LD	A,(RAMAD0)	;ページ0をRAMに切り替える
+	OR	A
+	JP	Z,NO_RAM64
 	CALL	ENASLT_00H
 
 	XOR	A
@@ -257,7 +259,16 @@ EXTBIO_OK:
 #endif
 BOOT1:
 	JP	BASENT
-
+#if exists _RAM64K
+NO_RAM64:
+	LD	HL,MSG_NO_RAM
+	CALL	MSX
+	LD	IX,CHGET
+	CALL	CALSLT_R
+	JP	BASENT
+MSG_NO_RAM:
+	DB	"64KB RAM required",13,10,0
+#endif
 NOT_BANK_TYPE:
 				;ROMのタイプが違う
 	LD	HL,MSG_ERROR_ROM_MODE

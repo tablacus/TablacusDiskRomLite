@@ -1,14 +1,14 @@
 
-# Tabacus DISK ROM Lite for MSX Gaku
+# Tablacus DISK ROM Lite for MSX Gaku
 
 ## 機能概略
 
 このソフトはMSXのDISK環境のソフトをROM化するソフトです。  
 ROM起動後にH.GONEでフックして、LOAD、BLOAD、FILES、COPYをROMディスクを使うものに置き換えています。  
-置き換えでHIMEM等を256バイト前に変更しています。(64KB対応版の場合は576バイト前になります)
+置き換えでHIMEM等を256バイト前に変更しています。(64KB対応版の場合は1088バイト前になります)
 
-[Tabacus DISK ROM](https://github.com/tablacus/TablacusDiskRom)との違いはMSXのDISK BIOS ROMが不要な事になります。  
-似非DOSは動くようになりましたが、本家MSX-DOSやMSX-DOS2、RAMディスクを使用したい場合はTabacus DISK ROMがお勧めです。
+[Tablacus DISK ROM](https://github.com/tablacus/TablacusDiskRom)との違いはMSXのDISK BIOS ROMが不要な事になります。  
+似非DOSは動くようになりましたが、本家MSX-DOSやMSX-DOS2、RAMディスクを使用したい場合はTablacus DISK ROMがお勧めです。
 
 ## ダウンロード
 
@@ -17,7 +17,15 @@ https://github.com/tablacus/TablacusDiskRomLite/releases
 
 ## DSKファイルのROM化方法
 
-1. Windowsのコマンドラインで`msxcat.bat`を実行してシステムとディスクイメージ`ROM.DSK`を連結する
+1. Windowsのコマンドラインで`msxcat.bat`を実行してシステムとディスクイメージと連結する
+
+msxcat.bat  
+```
+copy /b DISKROM.BIN + FD720KB.DSK MSX.ROM
+copy /b DISKROM32.BIN + TD24KB.DSK MSX32.ROM
+copy /b DISKROM64K.BIN + FD720KB.DSK MSX64KBAS.ROM
+copy /b DISKROM64K.BIN + dos2formsx.dsk MSX64K.ROM
+```
 
 ROMのタイプと64KB対応版の組み合わせで4種類のBINがあります。
 
@@ -30,7 +38,7 @@ copy /b DISKROM.BIN + DISK.DSK DISK.ROM
 ```
 MSX-DOS互換の似非DOSのROMを作成したい場合は64KB対応版のDISKROM64(8KB)の後ろにDSKファイルを連結してください。
 ```bat
-copy /b DISKROM64.BIN + DOSDISK.DSK DOSDISK.ROM
+copy /b DISKROM64K.BIN + DOSDISK.DSK DOSDISK.ROM
 ```
 ※Normal 32KB, 16KバンクのメガROM(ASCII-16K / [Simple MegaROM](https://github.com/hra1129/simple_megarom_cartridge/tree/main))の場合はDISKROM32.BIN(8KB)の後ろにDSKファイルを連結しさえすればやり方は何を使ってもOKです。(ASCII-16Kの場合は4MBのディスクまで作成することができます)
 ```bat
@@ -58,7 +66,7 @@ copy /b DISKROM64K.BIN + DISK1.DSK + DISK2.dsk DISK1_2.ROM
 ### 8KバンクのメガROMの場合(ASCII-8K / Konami-8K / Konami-SCC)
 
 1. ROMスロットに`MSX.ROM`をセット
-2. ROMイメージのタイプを`ASCII-8K`、`Konami-8K`か`Konami-SCC`(512MB以下の場合のみ)のいずれかに設定
+2. ROMイメージのタイプを`ASCII-8K`、`Konami-8K`か`Konami-SCC`(512KB以下の場合のみ)のいずれかに設定
 3. 起動しない場合はリセットする
 
 ### Normal 32KB, 16KバンクのメガROM(ASCII-16K / [Simple MegaROM](https://github.com/hra1129/simple_megarom_cartridge/tree/main))の場合
